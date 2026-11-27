@@ -12,18 +12,26 @@
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#e5f4ee 0,#f8faf6 270px,#f8faf6 100%);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink);min-height:100vh}
 main{max-width:520px;margin:auto;padding:18px 16px 38px}.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px}.brand{font-weight:800;letter-spacing:.04em;font-size:18px}.day{font-size:12px;color:var(--muted);background:#fff;padding:7px 11px;border-radius:99px}
 .hero{background:linear-gradient(145deg,#d6eee2,#f4f7df);border:1px solid #d6e9dd;border-radius:26px;padding:20px 18px 18px;text-align:center;box-shadow:0 8px 24px #456b5510}
-.eyebrow{font-size:12px;letter-spacing:.12em;color:#628575;font-weight:700}.pet{font-size:88px;line-height:1.5;filter:drop-shadow(0 5px 2px #527c5520)}h1{font-size:25px;margin:0 0 5px}.desc{font-size:13px;color:#668074;margin:0}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:#628575;font-weight:700}.pet{font-size:88px;line-height:1.5;filter:drop-shadow(0 5px 2px #527c5520);display:inline-block}h1{font-size:25px;margin:0 0 5px}.desc{font-size:13px;color:#668074;margin:0}
 .stats{display:flex;justify-content:center;gap:8px;margin-top:15px;flex-wrap:wrap}.pill{background:#ffffffb8;border:1px solid #ffffff;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}
 .card{background:white;border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:14px;box-shadow:0 4px 18px #294b4308}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}.section{font-size:16px;font-weight:800;margin:0}.small{font-size:12px;color:var(--muted)}
-.level{font-weight:800;color:var(--green)}.bar{height:10px;background:#edf2ee;border-radius:99px;overflow:hidden;margin:11px 0 7px}.fill{height:100%;width:0;background:linear-gradient(90deg,#62b48c,#a3c978);border-radius:99px;transition:width .3s}
+.level{font-weight:800;color:var(--green)}.bar{height:10px;background:#edf2ee;border-radius:99px;overflow:hidden;margin:11px 0 7px}.fill{height:100%;width:0;background:linear-gradient(90deg,#62b48c,#a3c978);border-radius:99px;transition:width .45s}
 .task{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:15px;padding:12px;margin-top:10px}.taskicon{font-size:25px}.tasktext{flex:1}.taskname{font-weight:750;font-size:14px}.taskdesc{font-size:11px;color:var(--muted);margin-top:2px}.xp{font-size:11px;color:var(--green);font-weight:800;margin-top:4px}
-button{font:inherit;border:0;cursor:pointer}.claim{background:var(--green);color:white;font-weight:750;font-size:12px;border-radius:99px;padding:9px 13px;white-space:nowrap}.claim:disabled{background:#e8f1eb;color:#69917c;cursor:default}
+button{font:inherit;border:0;cursor:pointer}.claim{background:var(--green);color:white;font-weight:750;font-size:12px;border-radius:99px;padding:9px 13px;white-space:nowrap;transition:transform .15s,filter .15s}.claim:active{transform:scale(.94)}.claim:disabled{background:#e8f1eb;color:#69917c;cursor:default}
 .note{font-size:11px;color:var(--muted);line-height:1.6;margin:12px 2px 0}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.badge{border:1px solid var(--line);border-radius:14px;text-align:center;padding:12px 5px}.badge .emoji{font-size:27px}.badge strong{display:block;font-size:11px;margin:4px 0}.badge span{font-size:10px;color:var(--muted)}.locked{filter:grayscale(1);opacity:.5}
 .actions{display:flex;gap:8px;margin-top:14px}.secondary{background:#f0f5f1;color:#527262;border-radius:99px;padding:10px 13px;font-size:12px;font-weight:700}
 footer{text-align:center;font-size:11px;color:#91a29a;padding:18px 0}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#294b43;color:white;padding:12px 18px;border-radius:99px;font-size:13px;box-shadow:0 8px 24px #0002;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#294b43;color:white;padding:12px 18px;border-radius:99px;font-size:13px;box-shadow:0 8px 24px #0002;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:20;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
+.pet.celebrate{animation:happyHop .75s ease-in-out 2;filter:drop-shadow(0 0 12px #f4ce6b)}
+@keyframes happyHop{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-18px) rotate(-9deg) scale(1.08)}55%{transform:translateY(0) rotate(8deg) scale(1.02)}}
+.reward{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#294b4355;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.reward.show{opacity:1;pointer-events:auto}.rewardbox{width:min(340px,100%);background:linear-gradient(145deg,#fffdf7,#e8f4ed);border:2px solid white;border-radius:28px;padding:25px 22px;text-align:center;box-shadow:0 18px 60px #17382d40;transform:scale(.82);transition:transform .28s cubic-bezier(.2,1.5,.4,1);position:relative;overflow:hidden}
+.reward.show .rewardbox{transform:scale(1)}.rewardpet{font-size:76px;line-height:1.3;animation:happyHop .75s ease-in-out 2}.rewardtitle{font-size:23px;font-weight:900;margin:8px 0;color:#397b5d}.rewardline{font-size:13px;color:#668074}.rewardxp{font-size:34px;font-weight:900;color:#4e9b79;margin:10px 0}.rewardclose{margin-top:12px;background:#4e9b79;color:white;border-radius:99px;padding:11px 25px;font-weight:800}
+.spark{position:absolute;font-size:23px;animation:twinkle 1s ease-in-out infinite alternate}.spark.s1{left:18px;top:24px}.spark.s2{right:22px;top:44px;animation-delay:.3s}.spark.s3{left:34px;bottom:65px;animation-delay:.5s}.spark.s4{right:30px;bottom:78px;animation-delay:.2s}
+@keyframes twinkle{from{transform:scale(.65) rotate(-15deg);opacity:.45}to{transform:scale(1.25) rotate(18deg);opacity:1}}
+.soundrow{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;color:var(--muted)}.soundrow input{accent-color:var(--green)}
 </style>
 </head>
 <body>
@@ -54,11 +62,23 @@ footer{text-align:center;font-size:11px;color:#91a29a;padding:18px 0}
  <section class="card">
   <h2 class="section">照顧小提醒</h2>
   <p class="small" style="line-height:1.8;margin-bottom:0">不需要一次做到完美。先穩定建立早晚刷牙的節奏；如果今天只完成一次，也是一份累積。建議使用含氟牙膏，每次刷牙約 2 分鐘。</p>
+  <label class="soundrow"><input type="checkbox" id="soundToggle" checked> 開啟完成音效</label>
   <div class="actions"><button class="secondary" id="reset">重設遊戲進度</button><button class="secondary" id="install" hidden>安裝到桌面</button></div>
  </section>
  <footer>小牙獸會一直等你回來。進度保存在這台裝置的瀏覽器裡。</footer>
 </main>
 <div class="toast" id="toast"></div>
+<div class="reward" id="reward" role="dialog" aria-modal="true" aria-label="刷牙任務完成">
+ <div class="rewardbox">
+  <span class="spark s1">✨</span><span class="spark s2">⭐</span><span class="spark s3">✦</span><span class="spark s4">✨</span>
+  <div class="rewardpet" id="rewardPet">🐣</div>
+  <div class="rewardtitle" id="rewardTitle">任務完成！</div>
+  <div class="rewardline" id="rewardLine">小牙獸開心地跳了起來！</div>
+  <div class="rewardxp">+10 XP</div>
+  <div class="rewardline" id="rewardExtra">今天又照顧好自己一次了。</div>
+  <button class="rewardclose" id="rewardClose">太棒了！</button>
+ </div>
+</div>
 <script>
 const KEY='yaya-planet-v1';
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -82,8 +102,45 @@ function render(){
  document.getElementById('dateLabel').textContent=new Date().toLocaleDateString('zh-TW',{month:'numeric',day:'numeric',weekday:'short'});
 }
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
-function claim(k){let d=today();state.tasks[d]??={};if(state.tasks[d][k])return;state.tasks[d][k]=true;state.xp+=10;if(!state.claimedDays.includes(d)){state.claimedDays.push(d);state.days=state.claimedDays.length}save();toast('✨ +10 XP！小牙獸成長中！')}
+const cheers=['今天也有好好照顧自己！','小小的行動，也值得被稱讚。','你正在養成很棒的習慣！','小牙獸為你感到驕傲！','又完成一個照顧自己的小任務！'];
+let audioCtx;
+function playRewardSound(){
+ if(!document.getElementById('soundToggle').checked)return;
+ try{
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const now=audioCtx.currentTime;
+  [[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.38]].forEach(([freq,delay],i)=>{
+   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+   osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,now+delay);
+   gain.gain.exponentialRampToValueAtTime(.12,now+delay+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.19);
+   osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now+delay);osc.stop(now+delay+.21);
+  });
+ }catch(e){}
+}
+function celebrate(k){
+ const pet=document.getElementById('pet'),s=stage();
+ pet.classList.remove('celebrate');void pet.offsetWidth;pet.classList.add('celebrate');
+ setTimeout(()=>pet.classList.remove('celebrate'),1600);
+ const names={morning:'早晨任務完成！',night:'夜間任務完成！'};
+ document.getElementById('rewardPet').textContent=[['🐣','🐥','🐰','🐉'][s]];
+ document.getElementById('rewardTitle').textContent=names[k];
+ document.getElementById('rewardLine').textContent='小牙獸開心地跳了起來！';
+ document.getElementById('rewardExtra').textContent=cheers[Math.floor(Math.random()*cheers.length)];
+ document.getElementById('reward').classList.add('show');
+ playRewardSound();
+}
+function claim(k){
+ let d=today();state.tasks[d]??={};if(state.tasks[d][k])return;
+ state.tasks[d][k]=true;state.xp+=10;
+ if(!state.claimedDays.includes(d)){state.claimedDays.push(d);state.days=state.claimedDays.length}
+ save();celebrate(k);
+}
 document.getElementById('morning').onclick=()=>claim('morning');document.getElementById('night').onclick=()=>claim('night');
+document.getElementById('rewardClose').onclick=()=>document.getElementById('reward').classList.remove('show');
+document.getElementById('reward').addEventListener('click',e=>{if(e.target.id==='reward')e.currentTarget.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('reward').classList.remove('show')});
 document.getElementById('reset').onclick=()=>{if(confirm('確定要重設所有經驗值與徽章嗎？此操作無法復原。')){localStorage.removeItem(KEY);state={xp:0,days:0,lastDay:'',tasks:{},claimedDays:[]};save();toast('已重新開始冒險')}};
 render();
 let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;let b=document.getElementById('install');b.hidden=false;b.onclick=async()=>{deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;b.hidden=true}});
