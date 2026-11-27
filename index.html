@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e5f4ee">
+<meta name="description" content="照顧小牙獸，讓刷牙變成每天的小小成就。">
+<link rel="manifest" href="manifest.json">
+<title>牙牙星球</title>
+<style>
+:root{--ink:#294b43;--muted:#71847d;--green:#4e9b79;--pale:#e8f4ed;--cream:#fffdf7;--line:#e3ebe5;--gold:#e9b95d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#e5f4ee 0,#f8faf6 270px,#f8faf6 100%);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink);min-height:100vh}
+main{max-width:520px;margin:auto;padding:18px 16px 38px}.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px}.brand{font-weight:800;letter-spacing:.04em;font-size:18px}.day{font-size:12px;color:var(--muted);background:#fff;padding:7px 11px;border-radius:99px}
+.hero{background:linear-gradient(145deg,#d6eee2,#f4f7df);border:1px solid #d6e9dd;border-radius:26px;padding:20px 18px 18px;text-align:center;box-shadow:0 8px 24px #456b5510}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:#628575;font-weight:700}.pet{font-size:88px;line-height:1.5;filter:drop-shadow(0 5px 2px #527c5520)}h1{font-size:25px;margin:0 0 5px}.desc{font-size:13px;color:#668074;margin:0}
+.stats{display:flex;justify-content:center;gap:8px;margin-top:15px;flex-wrap:wrap}.pill{background:#ffffffb8;border:1px solid #ffffff;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:700}
+.card{background:white;border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:14px;box-shadow:0 4px 18px #294b4308}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.section{font-size:16px;font-weight:800;margin:0}.small{font-size:12px;color:var(--muted)}
+.level{font-weight:800;color:var(--green)}.bar{height:10px;background:#edf2ee;border-radius:99px;overflow:hidden;margin:11px 0 7px}.fill{height:100%;width:0;background:linear-gradient(90deg,#62b48c,#a3c978);border-radius:99px;transition:width .3s}
+.task{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:15px;padding:12px;margin-top:10px}.taskicon{font-size:25px}.tasktext{flex:1}.taskname{font-weight:750;font-size:14px}.taskdesc{font-size:11px;color:var(--muted);margin-top:2px}.xp{font-size:11px;color:var(--green);font-weight:800;margin-top:4px}
+button{font:inherit;border:0;cursor:pointer}.claim{background:var(--green);color:white;font-weight:750;font-size:12px;border-radius:99px;padding:9px 13px;white-space:nowrap}.claim:disabled{background:#e8f1eb;color:#69917c;cursor:default}
+.note{font-size:11px;color:var(--muted);line-height:1.6;margin:12px 2px 0}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.badge{border:1px solid var(--line);border-radius:14px;text-align:center;padding:12px 5px}.badge .emoji{font-size:27px}.badge strong{display:block;font-size:11px;margin:4px 0}.badge span{font-size:10px;color:var(--muted)}.locked{filter:grayscale(1);opacity:.5}
+.actions{display:flex;gap:8px;margin-top:14px}.secondary{background:#f0f5f1;color:#527262;border-radius:99px;padding:10px 13px;font-size:12px;font-weight:700}
+footer{text-align:center;font-size:11px;color:#91a29a;padding:18px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#294b43;color:white;padding:12px 18px;border-radius:99px;font-size:13px;box-shadow:0 8px 24px #0002;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">🌿 牙牙星球</div><div class="day" id="dateLabel">今天也來照顧小牙獸</div></div>
+ <section class="hero">
+  <div class="eyebrow">YOUR LITTLE COMPANION</div>
+  <div class="pet" id="pet">🐣</div>
+  <h1 id="petName">小小牙獸</h1>
+  <p class="desc" id="petDesc">剛來到牙牙星球，還有點害羞。</p>
+  <div class="stats"><div class="pill" id="levelPill">LV.1 新手照護員</div><div class="pill" id="xpPill">✨ 0 XP</div></div>
+ </section>
+ <section class="card">
+  <div class="row"><h2 class="section">成長進度</h2><span class="level" id="nextLabel">下一階段：20 XP</span></div>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <div class="row"><span class="small" id="progressText">再累積 20 XP 就能成長</span><span class="small" id="totalDays">照顧第 1 天</span></div>
+ </section>
+ <section class="card">
+  <div class="row"><h2 class="section">今日照顧任務</h2><span class="small" id="taskCount">0 / 2 完成</span></div>
+  <div class="task"><div class="taskicon">☀️</div><div class="tasktext"><div class="taskname">早晨清潔任務</div><div class="taskdesc">起床後刷牙約 2 分鐘</div><div class="xp">完成獲得 +10 XP</div></div><button class="claim" id="morning">領取獎勵</button></div>
+  <div class="task"><div class="taskicon">🌙</div><div class="tasktext"><div class="taskname">夜間守護任務</div><div class="taskdesc">睡前刷牙約 2 分鐘</div><div class="xp">完成獲得 +10 XP</div></div><button class="claim" id="night">領取獎勵</button></div>
+  <p class="note">刷完牙再領取獎勵。漏掉一天不會扣分，也不會失去已經累積的成果。</p>
+ </section>
+ <section class="card">
+  <div class="row"><h2 class="section">徽章收藏圖鑑</h2><span class="small" id="badgeCount">0 / 3</span></div>
+  <div class="badges" id="badges"></div>
+ </section>
+ <section class="card">
+  <h2 class="section">照顧小提醒</h2>
+  <p class="small" style="line-height:1.8;margin-bottom:0">不需要一次做到完美。先穩定建立早晚刷牙的節奏；如果今天只完成一次，也是一份累積。建議使用含氟牙膏，每次刷牙約 2 分鐘。</p>
+  <div class="actions"><button class="secondary" id="reset">重設遊戲進度</button><button class="secondary" id="install" hidden>安裝到桌面</button></div>
+ </section>
+ <footer>小牙獸會一直等你回來。進度保存在這台裝置的瀏覽器裡。</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='yaya-planet-v1';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let state=JSON.parse(localStorage.getItem(KEY)||'null')||{xp:0,days:0,lastDay:'',tasks:{},claimedDays:[]};
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function stage(){if(state.xp>=140)return 3;if(state.xp>=60)return 2;if(state.xp>=20)return 1;return 0}
+function render(){
+ const s=stage(),pets=[['🐣','小小牙獸','剛來到牙牙星球，還有點害羞。'],['🐥','活力牙獸','開始有精神，喜歡探索世界！'],['🐰','閃亮牙獸','成長得很好，身上閃閃發光。'],['🐉','守護牙獸','你們已經成為牙牙星球的守護夥伴！']];
+ document.getElementById('pet').textContent=pets[s][0];document.getElementById('petName').textContent=pets[s][1];document.getElementById('petDesc').textContent=pets[s][2];
+ document.getElementById('levelPill').textContent=`LV.${s+1} ${['新手照護員','見習照護員','熟練照護員','星球守護者'][s]}`;
+ document.getElementById('xpPill').textContent=`✨ ${state.xp} XP`;
+ const thresholds=[20,60,140,140],prev=[0,20,60,140],next=thresholds[s],pct=s===3?100:Math.min(100,(state.xp-prev[s])/(next-prev[s])*100);
+ document.getElementById('progress').style.width=pct+'%';document.getElementById('nextLabel').textContent=s===3?'已達最高階段':'下一階段：'+next+' XP';
+ document.getElementById('progressText').textContent=s===3?'小牙獸已成為星球守護者！':`再累積 ${next-state.xp} XP 就能成長`;
+ const day=state.tasks[today()]||{};let n=(day.morning?1:0)+(day.night?1:0);
+ document.getElementById('taskCount').textContent=`${n} / 2 完成`;document.getElementById('totalDays').textContent=`累積照顧 ${state.days} 天`;
+ for(const k of ['morning','night']){let b=document.getElementById(k);b.disabled=!!day[k];b.textContent=day[k]?'已領取 ✓':'領取獎勵'}
+ const badges=[['🌱','初次相遇','累積 20 XP',20],['🌟','成長紀念章','累積 60 XP',60],['🏆','牙牙守護者','累積 140 XP',140]];
+ document.getElementById('badges').innerHTML=badges.map(([e,n,d,x])=>`<div class="badge ${state.xp<x?'locked':''}"><div class="emoji">${state.xp>=x?e:'🔒'}</div><strong>${n}</strong><span>${d}</span></div>`).join('');
+ document.getElementById('badgeCount').textContent=badges.filter(x=>state.xp>=x[3]).length+' / 3';
+ document.getElementById('dateLabel').textContent=new Date().toLocaleDateString('zh-TW',{month:'numeric',day:'numeric',weekday:'short'});
+}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
+function claim(k){let d=today();state.tasks[d]??={};if(state.tasks[d][k])return;state.tasks[d][k]=true;state.xp+=10;if(!state.claimedDays.includes(d)){state.claimedDays.push(d);state.days=state.claimedDays.length}save();toast('✨ +10 XP！小牙獸成長中！')}
+document.getElementById('morning').onclick=()=>claim('morning');document.getElementById('night').onclick=()=>claim('night');
+document.getElementById('reset').onclick=()=>{if(confirm('確定要重設所有經驗值與徽章嗎？此操作無法復原。')){localStorage.removeItem(KEY);state={xp:0,days:0,lastDay:'',tasks:{},claimedDays:[]};save();toast('已重新開始冒險')}};
+render();
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;let b=document.getElementById('install');b.hidden=false;b.onclick=async()=>{deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;b.hidden=true}});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
