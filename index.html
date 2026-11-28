@@ -32,6 +32,12 @@ footer{text-align:center;font-size:11px;color:#91a29a;padding:18px 0}
 .spark{position:absolute;font-size:23px;animation:twinkle 1s ease-in-out infinite alternate}.spark.s1{left:18px;top:24px}.spark.s2{right:22px;top:44px;animation-delay:.3s}.spark.s3{left:34px;bottom:65px;animation-delay:.5s}.spark.s4{right:30px;bottom:78px;animation-delay:.2s}
 @keyframes twinkle{from{transform:scale(.65) rotate(-15deg);opacity:.45}to{transform:scale(1.25) rotate(18deg);opacity:1}}
 .soundrow{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;color:var(--muted)}.soundrow input{accent-color:var(--green)}
+.foodgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.fooditem{background:#fbfdf9;border:1px solid var(--line);border-radius:14px;padding:10px 5px;text-align:center;min-width:0}
+.foodemoji{font-size:27px}.foodname{font-size:11px;font-weight:800;margin:4px 0 2px}.foodqty{font-size:11px;color:var(--muted)}
+.feedbtn{margin-top:7px;background:#e8f4ed;color:#397b5d;border-radius:99px;padding:7px 10px;font-size:11px;font-weight:800;width:100%}.feedbtn:disabled{opacity:.45;cursor:default}
+.petbar{height:9px;background:#edf2ee;border-radius:99px;overflow:hidden;margin:9px 0 5px}.petfill{height:100%;width:0;background:linear-gradient(90deg,#8dcbb0,#e6c77a);border-radius:99px;transition:width .4s}
+.foodhint{font-size:11px;color:var(--muted);line-height:1.6;margin:10px 1px 0}
 </style>
 </head>
 <body>
@@ -56,6 +62,19 @@ footer{text-align:center;font-size:11px;color:#91a29a;padding:18px 0}
   <p class="note">刷完牙再領取獎勵。漏掉一天不會扣分，也不會失去已經累積的成果。</p>
  </section>
  <section class="card">
+  <div class="row"><h2 class="section">小白牙獸的食物背包</h2><span class="small" id="foodCount">共 0 份</span></div>
+  <div class="foodgrid" id="foodInventory"></div>
+  <p class="foodhint">刷牙完成後會隨機找到一份食物。食物會一直留在背包，不會過期；選擇一份食物即可餵給小白牙獸。</p>
+ </section>
+ <section class="card">
+  <div class="row"><h2 class="section">小白牙獸成長</h2><span class="level" id="petLevel">Lv.1 幼年期</span></div>
+  <div id="whitePet" style="font-size:66px;text-align:center;line-height:1.4;margin-top:6px">🦷</div>
+  <div id="whitePetName" style="font-weight:800;text-align:center">小白牙獸</div>
+  <div class="row" style="margin-top:8px"><span class="small" id="petStageText">星星守護者正在認識你</span><span class="small" id="petXpText">0 / 80 EXP</span></div>
+  <div class="petbar"><div class="petfill" id="petProgress"></div></div>
+  <p class="foodhint" id="petGrowthHint">餵食小白牙獸，陪伴牠慢慢長大。</p>
+ </section>
+ <section class="card">
   <div class="row"><h2 class="section">徽章收藏圖鑑</h2><span class="small" id="badgeCount">0 / 3</span></div>
   <div class="badges" id="badges"></div>
  </section>
@@ -76,6 +95,7 @@ footer{text-align:center;font-size:11px;color:#91a29a;padding:18px 0}
   <div class="rewardline" id="rewardLine">小牙獸開心地跳了起來！</div>
   <div class="rewardxp">+10 XP</div>
   <div class="rewardline" id="rewardExtra">今天又照顧好自己一次了。</div>
+  <div class="rewardline" id="rewardFood" style="font-weight:800;margin-top:10px;color:#397b5d"></div>
   <button class="rewardclose" id="rewardClose">太棒了！</button>
  </div>
 </div>
@@ -83,8 +103,25 @@ footer{text-align:center;font-size:11px;color:#91a29a;padding:18px 0}
 const KEY='yaya-planet-v1';
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 let state=JSON.parse(localStorage.getItem(KEY)||'null')||{xp:0,days:0,lastDay:'',tasks:{},claimedDays:[]};
+// 安全補上新欄位：保留舊版 XP、任務、天數與徽章進度
+state.xp=Number(state.xp)||0;
+state.days=Number(state.days)||0;
+state.tasks=state.tasks&&typeof state.tasks==='object'?state.tasks:{};
+state.claimedDays=Array.isArray(state.claimedDays)?state.claimedDays:[];
+state.foods=state.foods&&typeof state.foods==='object'?state.foods:{};
+state.petXp=Number(state.petXp)||0;
+const foods=[
+ {id:'blueberry',name:'藍莓',emoji:'🫐',weight:45,exp:10},
+ {id:'strawberry',name:'草莓',emoji:'🍓',weight:30,exp:10},
+ {id:'mint',name:'薄荷葉',emoji:'🌿',weight:15,exp:10},
+ {id:'rainbow',name:'彩虹果凍',emoji:'🍬',weight:5,exp:20},
+ {id:'starCandy',name:'星星糖',emoji:'⭐',weight:4,exp:30},
+ {id:'goldenFruit',name:'黃金星果',emoji:'🌟',weight:1,exp:50}
+];
 function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
 function stage(){if(state.xp>=140)return 3;if(state.xp>=60)return 2;if(state.xp>=20)return 1;return 0}
+function petStage(){if(state.petXp>=360)return 3;if(state.petXp>=200)return 2;if(state.petXp>=80)return 1;return 0}
+function petForm(){return [['🦷','小白牙獸','奶油白的小小星星守護者'],['🦷✨','星光小白牙獸','身上開始閃爍柔和的星光'],['🤍🦷','月光小白牙獸','長出更明亮的星星光環'],['👑🦷','星球守護牙獸','成為牙牙星球的星光守護者']][petStage()]}
 function render(){
  const s=stage(),pets=[['🐣','小小牙獸','剛來到牙牙星球，還有點害羞。'],['🐥','活力牙獸','開始有精神，喜歡探索世界！'],['🐰','閃亮牙獸','成長得很好，身上閃閃發光。'],['🐉','守護牙獸','你們已經成為牙牙星球的守護夥伴！']];
  document.getElementById('pet').textContent=pets[s][0];document.getElementById('petName').textContent=pets[s][1];document.getElementById('petDesc').textContent=pets[s][2];
@@ -100,6 +137,26 @@ function render(){
  document.getElementById('badges').innerHTML=badges.map(([e,n,d,x])=>`<div class="badge ${state.xp<x?'locked':''}"><div class="emoji">${state.xp>=x?e:'🔒'}</div><strong>${n}</strong><span>${d}</span></div>`).join('');
  document.getElementById('badgeCount').textContent=badges.filter(x=>state.xp>=x[3]).length+' / 3';
  document.getElementById('dateLabel').textContent=new Date().toLocaleDateString('zh-TW',{month:'numeric',day:'numeric',weekday:'short'});
+ renderFoods();
+ renderPetGrowth();
+}
+function renderFoods(){
+ const total=foods.reduce((sum,f)=>sum+(Number(state.foods[f.id])||0),0);
+ document.getElementById('foodCount').textContent=`共 ${total} 份`;
+ document.getElementById('foodInventory').innerHTML=foods.map(f=>{
+  const qty=Number(state.foods[f.id])||0;
+  return `<div class="fooditem"><div class="foodemoji">${f.emoji}</div><div class="foodname">${f.name}</div><div class="foodqty">持有 ${qty} 份</div><button class="feedbtn" data-feed="${f.id}" ${qty<1?'disabled':''}>餵食 +${f.exp} EXP</button></div>`;
+ }).join('');
+}
+function renderPetGrowth(){
+ const p=petStage(),form=petForm(),limits=[80,200,360,360],previous=[0,80,200,360],next=limits[p],pct=p===3?100:Math.min(100,(state.petXp-previous[p])/(next-previous[p])*100);
+ document.getElementById('whitePet').textContent=form[0];
+ document.getElementById('whitePetName').textContent=form[1];
+ document.getElementById('petLevel').textContent=`Lv.${p+1} ${['幼年期','成長期','成熟期','完全體'][p]}`;
+ document.getElementById('petStageText').textContent=form[2];
+ document.getElementById('petXpText').textContent=p===3?`${state.petXp} EXP · 已完全成長`:`${state.petXp-previous[p]} / ${next-previous[p]} EXP`;
+ document.getElementById('petProgress').style.width=pct+'%';
+ document.getElementById('petGrowthHint').textContent=p===3?'小白牙獸已完成四階段成長！':`再累積 ${next-state.petXp} EXP，就能進入下一階段。`;
 }
 function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
 const cheers=['今天也有好好照顧自己！','小小的行動，也值得被稱讚。','你正在養成很棒的習慣！','小牙獸為你感到驕傲！','又完成一個照顧自己的小任務！'];
@@ -110,7 +167,7 @@ function playRewardSound(){
   audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
   if(audioCtx.state==='suspended')audioCtx.resume();
   const now=audioCtx.currentTime;
-  [[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.38]].forEach(([freq,delay],i)=>{
+  [[523.25,0],[659.25,.12],[783.99,.24],[1046.5,.38]].forEach(([freq,delay])=>{
    const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
    osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,now+delay);
    gain.gain.exponentialRampToValueAtTime(.12,now+delay+.025);
@@ -119,7 +176,7 @@ function playRewardSound(){
   });
  }catch(e){}
 }
-function celebrate(k){
+function celebrate(k,food){
  const pet=document.getElementById('pet'),s=stage();
  pet.classList.remove('celebrate');void pet.offsetWidth;pet.classList.add('celebrate');
  setTimeout(()=>pet.classList.remove('celebrate'),1600);
@@ -128,20 +185,38 @@ function celebrate(k){
  document.getElementById('rewardTitle').textContent=names[k];
  document.getElementById('rewardLine').textContent='小牙獸開心地跳了起來！';
  document.getElementById('rewardExtra').textContent=cheers[Math.floor(Math.random()*cheers.length)];
+ document.getElementById('rewardFood').textContent=`🎁 找到食物：${food.emoji} ${food.name} × 1`;
  document.getElementById('reward').classList.add('show');
  playRewardSound();
+}
+function randomFood(){
+ const roll=Math.random()*100;let sum=0;
+ for(const f of foods){sum+=f.weight;if(roll<sum)return f}
+ return foods[0];
 }
 function claim(k){
  let d=today();state.tasks[d]??={};if(state.tasks[d][k])return;
  state.tasks[d][k]=true;state.xp+=10;
  if(!state.claimedDays.includes(d)){state.claimedDays.push(d);state.days=state.claimedDays.length}
- save();celebrate(k);
+ const found=randomFood();state.foods[found.id]=(Number(state.foods[found.id])||0)+1;
+ save();celebrate(k,found);
 }
+function feedFood(id){
+ const food=foods.find(f=>f.id===id);if(!food)return;
+ const qty=Number(state.foods[id])||0;if(qty<1)return;
+ state.foods[id]=qty-1;state.petXp+=food.exp;
+ const before=petStage();save();const after=petStage();
+ if(after>before)toast(`小白牙獸成長了！進入${['幼年期','成長期','成熟期','完全體'][after]}`);
+ else toast(`餵食成功！小白牙獸獲得 ${food.exp} EXP`);
+}
+document.getElementById('foodInventory').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-feed]');if(btn&&!btn.disabled)feedFood(btn.dataset.feed);
+});
 document.getElementById('morning').onclick=()=>claim('morning');document.getElementById('night').onclick=()=>claim('night');
 document.getElementById('rewardClose').onclick=()=>document.getElementById('reward').classList.remove('show');
 document.getElementById('reward').addEventListener('click',e=>{if(e.target.id==='reward')e.currentTarget.classList.remove('show')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('reward').classList.remove('show')});
-document.getElementById('reset').onclick=()=>{if(confirm('確定要重設所有經驗值與徽章嗎？此操作無法復原。')){localStorage.removeItem(KEY);state={xp:0,days:0,lastDay:'',tasks:{},claimedDays:[]};save();toast('已重新開始冒險')}};
+document.getElementById('reset').onclick=()=>{if(confirm('確定要重設所有經驗值與徽章嗎？此操作無法復原。')){localStorage.removeItem(KEY);state={xp:0,days:0,lastDay:'',tasks:{},claimedDays:[],foods:{},petXp:0};save();toast('已重新開始冒險')}};
 render();
 let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;let b=document.getElementById('install');b.hidden=false;b.onclick=async()=>{deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;b.hidden=true}});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
